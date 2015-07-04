@@ -81,7 +81,7 @@ updatedep() {
     then
       validateRole ${TYPEDEF} && echo "role ${TYPEDEF};" >> ${CONFDIR}/${MODNAME}.te.new;
     fi
-    
+
     if [[ "${TYPEDEF}" == *"_t" ]];
     then
       validateType ${TYPEDEF} && echo "type ${TYPEDEF};" >> ${CONFDIR}/${MODNAME}.te.new;
@@ -119,7 +119,7 @@ updatedep() {
     then
       validateType ${TYPEDEF} && echo "type ${TYPEDEF};" >> ${CONFDIR}/${MODNAME}.te.new;
     fi
-    
+
     if [[ "${TYPEDEF}" != "self" ]] && [[ ! -d "/sys/fs/selinux/class/${TYPEDEF}" ]] && [[ "x${TYPEDEF:0:1}" != "x\"" ]]
     then
       validateAttribute ${TYPEDEF} && echo "attribute ${TYPEDEF};" >> ${CONFDIR}/${MODNAME}.te.new;
@@ -129,7 +129,8 @@ updatedep() {
 
   awk '/# REQSTOP/,0 {print;}' ${CONFDIR}/${MODNAME}.te >> ${CONFDIR}/${MODNAME}.te.new;
 
-  mv ${CONFDIR}/${MODNAME}.te.new ${CONFDIR}/${MODNAME}.te;
+  cat "${CONFDIR}/${MODNAME}.te.new" > "${CONFDIR}/${MODNAME}.te"
+  rm -f "${CONFDIR}/${MODNAME}.te.new"
 }
 
 # New module template
@@ -188,10 +189,11 @@ addrule() {
     newtemplate ${MODNAME};
   fi
 
-  cp "${CONFDIR}/${MODNAME}.te" "${CONFDIR}/${MODNAME}.te.new";
+  cat "${CONFDIR}/${MODNAME}.te" > "${CONFDIR}/${MODNAME}.te.new";
   echo "${RULE} # ${COMMENT}" >> "${CONFDIR}/${MODNAME}.te.new";
   [ -f "${CONFDIR}/track-changes" ] && diff -u "${CONFDIR}/${MODNAME}.te" "${CONFDIR}/${MODNAME}.te.new" > "${CONFDIR}/changes/$(date +%Y%m%d-%H%M%S-%N).patch"
-  cp "${CONFDIR}/${MODNAME}.te.new" "${CONFDIR}/${MODNAME}.te";
+  cat "${CONFDIR}/${MODNAME}.te.new" > "${CONFDIR}/${MODNAME}.te";
+  rm -f "${CONFDIR}/${MODNAME}.te.new";
   updatedep ${MODNAME};
 }
 
@@ -209,7 +211,7 @@ delrule() {
 
   if [ -z "${RULEID}" ] || [ "${RULEID}" -lt 8 ];
   then
-    echo "Line number \"${RULEID}\" is not a valid id, please use a (strictly positive) number."; 
+    echo "Line number \"${RULEID}\" is not a valid id, please use a (strictly positive) number.";
     return;
   fi
 
@@ -223,8 +225,9 @@ delrule() {
   awk "(NR!=${RULEID}) {print;}" "${CONFDIR}/${MODNAME}.te" > "${CONFDIR}/${MODNAME}.te.new";
   awk "(NR==${RULEID}) {print;}" "${CONFDIR}/${MODNAME}.te" | sed -e 's|^|Removed following line: |g';
 
-  [ -f "${CONFDIR}/track-changes" ] && diff -u "${CONFDIR}/${MODNAME}.te" "${CONFDIR}/${MODNAME}.te.new" > "${CONFDIR}/changes/$(date +%Y%m%d-%H%M%S-%N).patch"
-  mv "${CONFDIR}/${MODNAME}.te.new" "${CONFDIR}/${MODNAME}.te";
+  [ -f "${CONFDIR}/track-changes" ] && diff -u "${CONFDIR}/${MODNAME}.te" "${CONFDIR}/${MODNAME}.te.new" > "${CONFDIR}/changes/$(date +%Y%m%d-%H%M%S-%N).patch";
+  cat "${CONFDIR}/${MODNAME}.te.new" > "${CONFDIR}/${MODNAME}.te";
+  rm -f "${CONFDIR}/${MODNAME}.te.new";
 
   updatedep ${MODNAME};
 }
@@ -279,7 +282,7 @@ eval set -- "$(getopt -n $(basename $0) -s sh -o MlbLuadm:c:BR --long list-modul
 while [ $# -gt 0 ];
 do
   case "$1" in
-  	(-l) listflag=1;;
+	(-l) listflag=1;;
 	(--list) listflag=1;;
 	(-a) addflag=1;;
 	(--add) addflag=1;;
