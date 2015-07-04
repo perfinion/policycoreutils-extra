@@ -1,0 +1,11 @@
+** (2013/03/07) Generated policycoreutils-extra-1.24
+
+** (2013/03/07) Sven Vermeulen <sven.vermeulen@siphos.be>
+	- Make pam/audit optional and use PAMH/AUDITH construction
+
+** (2011/08/02) Generated policycoreutils-extra-1.21
+
+** (2011/08/02) Sven Vermeulen <sven.vermeulen@siphos.be>
+	- Update rlpkg to be python3 compliant
+	- Remove audit2allow.old
+	- Started ChangeLog

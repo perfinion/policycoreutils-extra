@@ -1,0 +1,39 @@
+#!/sbin/runscript
+# Copyright 1999-2012 Gentoo Foundation
+# Distributed under the terms of the GNU General Public License v2
+# $Header: $
+
+description="Support SELinux at-boot enforcing mode and other SELinux related fixes"
+
+depend() {
+	need localmount
+}
+
+start() {
+	ebegin "Restoring file contexts for dynamically generated files"
+	restorecon -R /sys/devices/system/cpu/online
+	eend 0
+
+	if get_bootparam "norestorecon" ; then
+		ewarn "Skipping restoring file contexts in /dev as requested by kernel cmdline"
+	else
+		ebegin "Restoring file contexts in /dev"
+			restorecon -R /dev
+		eend 0
+	fi
+	
+	if get_bootparam "nosetenforce" ; then
+		ewarn "Skipping switching to enforcing mode as requested by kernel cmdline"
+	else
+		. /etc/selinux/config
+		CURRENTMODE=$(getenforce)
+		if [ "${SELINUX}" = "enforcing" ] && [ "${CURRENTMODE}" = "Permissive" ];
+		then
+			ebegin "Switching to enforcing mode (skip by setting 'nosetenforce' boot parameter)"
+			setenforce 1
+			eend $?
+		else
+			ewarn "Not switching to enforcing mode, or enforcing mode already enabled"
+		fi
+	fi
+}
