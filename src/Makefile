@@ -17,7 +17,7 @@ ifeq ($(PAMH),y)
 	LDLIBS += -lpam -lpam_misc
 endif
 
-TARGETS = runscript_selinux.so rmfilecon selinuxconfig setexeccon sestatus.conf
+TARGETS = rmfilecon selinuxconfig setexeccon sestatus.conf
 INSTALLTARGETS = $(patsubst %,install-%,$(TARGETS))
 
 override CFLAGS += -Wall -Werror
@@ -25,9 +25,6 @@ override CFLAGS += -Wall -Werror
 .PHONY: all install clean $(INSTALLTARGETS)
 
 all: $(TARGETS)
-
-runscript_selinux.so: runscript_selinux.c
-	$(CC) $(CFLAGS) -fPIC -shared -o $@ $^ -Wl,-soname,$@ $(LDFLAGS) -lselinux -lcrypt -ldl $(LDLIBS)
 
 selinuxconfig: selinuxconfig.c
 	$(CC) $(CFLAGS) -o $@ $@.c $(LDFLAGS) -lselinux
@@ -42,10 +39,6 @@ toggle_bool: toggle_bool.c
 	$(CC) $(CFLAGS) -o $@ $@.c $(LDFLAGS) -lselinux
 
 install: $(INSTALLTARGETS)
-
-install-runscript_selinux.so: runscript_selinux.so
-	test -d $(SHLIBDIR) || install -m 755 -d $(SHLIBDIR)
-	install -m 0755 runscript_selinux.so $(SHLIBDIR)
 
 install-selinuxconfig: selinuxconfig
 	test -d $(SBINDIR) || install -m 755 -d $(SBINDIR)
@@ -72,4 +65,4 @@ install-toggle_bool: toggle_bool
 	install -m 0755 toggle_bool $(SBINDIR)
 
 clean: 
-	-rm -f rmfilecon runscript_selinux.so selinuxconfig sestatus setexeccon toggle_bool
+	-rm -f rmfilecon selinuxconfig sestatus setexeccon toggle_bool

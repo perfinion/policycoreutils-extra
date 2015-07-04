@@ -1,4 +1,4 @@
-#!/sbin/runscript
+#!/sbin/openrc-run
 # Copyright 2006 Gentoo Foundation
 # Distributed under the terms of the GNU General Public License v2
 # $Header: /var/cvsroot/gentoo-projects/hardened/policycoreutils-extra/scripts/restorecond,v 1.1 2006/10/04 23:19:09 pebenito Exp $
