@@ -7,7 +7,7 @@ INITDIR ?= $(DESTDIR)/etc/init.d
 INOTIFYH ?= n
 
 SBINTARGETS=avc_enforcing avc_toggle rlpkg selocal
-INITTARGETS=selinux_gentoo mcstransd
+INITTARGETS=mcstransd
 
 ifeq (${INOTIFYH}, y)
 	INITTARGETS += restorecond
