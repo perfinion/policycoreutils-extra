@@ -17,7 +17,7 @@ ifeq ($(PAMH),y)
 	LDLIBS += -lpam -lpam_misc
 endif
 
-TARGETS = rmfilecon selinuxconfig setexeccon sestatus.conf
+TARGETS = rmfilecon selinuxconfig sestatus.conf
 INSTALLTARGETS = $(patsubst %,install-%,$(TARGETS))
 
 override CFLAGS += -Wall -Werror
@@ -29,14 +29,6 @@ all: $(TARGETS)
 selinuxconfig: selinuxconfig.c
 	$(CC) $(CFLAGS) -o $@ $@.c $(LDFLAGS) -lselinux
 
-sestatus: sestatus.c
-	$(CC) $(CFLAGS) -o $@ $@.c $(LDFLAGS) -lselinux
-
-setexeccon: setexeccon.c
-	$(CC) $(CFLAGS) -o $@ $@.c $(LDFLAGS) -lselinux
-
-toggle_bool: toggle_bool.c
-	$(CC) $(CFLAGS) -o $@ $@.c $(LDFLAGS) -lselinux
 
 install: $(INSTALLTARGETS)
 
@@ -44,25 +36,13 @@ install-selinuxconfig: selinuxconfig
 	test -d $(SBINDIR) || install -m 755 -d $(SBINDIR)
 	install -m 0755 selinuxconfig $(SBINDIR)
 
-install-sestatus: sestatus
-	test -d $(SBINDIR) || install -m 755 -d $(SBINDIR)
-	install -m 0755 sestatus $(SBINDIR)
-
 install-sestatus.conf: sestatus.conf
 	test -d $(ETCDIR) || install -m 755 -d $(ETCDIR)
 	install -m 0644 sestatus.conf $(ETCDIR)
 
-install-setexeccon: setexeccon
-	test -d $(SBINDIR) || install -m 755 -d $(SBINDIR)
-	install -m 0755 setexeccon $(SBINDIR)
-
 install-rmfilecon: rmfilecon
 	test -d $(SBINDIR) || install -m 755 -d $(SBINDIR)
 	install -m 0755 rmfilecon $(SBINDIR)
-
-install-toggle_bool: toggle_bool
-	test -d $(SBINDIR) || install -m 755 -d $(SBINDIR)
-	install -m 0755 toggle_bool $(SBINDIR)
 
 clean: 
 	-rm -f rmfilecon selinuxconfig sestatus setexeccon toggle_bool
