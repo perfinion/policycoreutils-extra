@@ -47,20 +47,20 @@ fi
 
 # Check if a role is known for the current policy
 validateRole() {
-  seinfo -r$1 > /dev/null 2>&1;
-  return $?;
+  seinfo -r$1 | grep -q 'Roles: 0' > /dev/null 2>&1;
+  if [[ $? -eq 0 ]] ; then return 1; else return 0; fi
 }
 
 # Check if a type is known for the current policy
 validateType() {
-  seinfo -t$1 > /dev/null 2>&1;
-  return $?;
+  seinfo -t$1 | grep -q 'Types: 0' > /dev/null 2>&1;
+  if [[ $? -eq 0 ]] ; then return 1; else return 0; fi
 }
 
 # Check if an attribute is known for the current policy
 validateAttribute() {
-  seinfo -a$1 > /dev/null 2>&1;
-  return $?;
+  seinfo -a$1 | grep -q 'Type Attributes: 0' > /dev/null 2>&1;
+  if [[ $? -eq 0 ]] ; then return 1; else return 0; fi
 }
 
 # Update dependencies
